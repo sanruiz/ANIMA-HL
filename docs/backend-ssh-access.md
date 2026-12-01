@@ -5,8 +5,36 @@ todo campos **multilang** — hay acceso SSH directo al hosting con `wp-cli`.
 
 **Credenciales:** en `.env.local` (nunca se versionan), variables
 `WORDPRESS_SSH_HOST`, `WORDPRESS_SSH_PORT`, `WORDPRESS_SSH_USER`,
-`WORDPRESS_SSH_PASSWORD`, `WORDPRESS_SSH_WP_PATH`. Pide el archivo a Santiago
-si no lo tienes.
+`WORDPRESS_SSH_WP_PATH`, y para entrar **una** de estas dos:
+
+- `WORDPRESS_SSH_KEY` — ruta a una llave privada propia (recomendado). Cada
+  persona tiene la suya y Santiago la autoriza en hPanel (*Sitios web → este
+  sitio → Avanzado → Acceso SSH → Llaves SSH*), así se puede quitar el acceso
+  a una persona sin cambiar nada a las demás.
+- `WORDPRESS_SSH_PASSWORD` — la contraseña SSH del sitio (requiere `sshpass`).
+
+Si están las dos, se usa la llave. Pide los valores a Santiago si no los tienes.
+
+### Crear una llave propia
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/hostinger_malls -C "<tu nombre> — malls"
+cat ~/.ssh/hostinger_malls.pub   # esto (la .pub) es lo que se manda a Santiago
+```
+
+La llave privada (`~/.ssh/hostinger_malls`, sin `.pub`) no se comparte nunca.
+Si le pusiste frase de acceso, guárdala en el llavero de macOS para que los
+scripts no se queden esperando:
+`ssh-add --apple-use-keychain ~/.ssh/hostinger_malls`.
+
+La misma llave sirve para ANIMA y Antara (mismo hosting, un usuario SSH por
+sitio): Santiago la autoriza en cada sitio por separado.
+
+## Cargar eventos desde una hoja
+
+`scripts/wp-import-events.py` + `scripts/wp/import-events.php`. El
+procedimiento completo —para personas y para Claude— está en
+[.claude/skills/cargar-contenido/SKILL.md](../.claude/skills/cargar-contenido/SKILL.md).
 
 ## Conectarse
 
