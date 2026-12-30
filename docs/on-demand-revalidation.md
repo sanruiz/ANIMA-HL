@@ -38,7 +38,7 @@ Los tags son el contrato entre los dos repos. Se construyen en `src/lib/cache-ta
 |---|---|
 | `wp:brands` | listado de marcas, gastronomy, carrusel, sitemap |
 | `wp:brand:<slug>` | una marca |
-| `wp:events` | agenda |
+| `wp:events` | agenda y sitemap |
 | `wp:event:<slug>` | un evento |
 | `wp:posts` | blog y sitemap |
 | `wp:post:<slug>` | una nota |
