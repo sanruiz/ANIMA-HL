@@ -159,6 +159,53 @@ describe("fetchGraphQL()", () => {
     await expect(fetchGraphQL({ query: QUERY })).rejects.toThrow("500");
   });
 
+  // === Retries while the server is busy ===
+  describe("when the server is busy", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    /** Answers with each status in turn; the last one repeats. */
+    function mockStatuses(...statuses: number[]) {
+      const fetchMock = vi.fn(async () => {
+        const status = statuses.length > 1 ? statuses.shift()! : statuses[0];
+        return new Response(JSON.stringify({ data: { ok: true } }), { status });
+      });
+      globalThis.fetch = fetchMock as unknown as typeof fetch;
+      return fetchMock;
+    }
+
+    it("retries a 508 or a 503 and returns the data", async () => {
+      const fetchMock = mockStatuses(508, 503, 200);
+      const result = fetchGraphQL({ query: QUERY, tags: ["wp:deals"] });
+      await vi.runAllTimersAsync();
+
+      expect(await result).toEqual({ ok: true });
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+      const calls = fetchMock.mock.calls as unknown[][];
+      expect(calls[2]).toEqual(calls[0]);
+    });
+
+    it("gives up after two retries, within 2.25 s", async () => {
+      const fetchMock = mockStatuses(508);
+      const result = expect(fetchGraphQL({ query: QUERY })).rejects.toThrow("508");
+      await vi.advanceTimersByTimeAsync(2250);
+
+      await result;
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+    });
+
+    it("does not retry other failures", async () => {
+      const fetchMock = mockStatuses(500);
+      await expect(fetchGraphQL({ query: QUERY })).rejects.toThrow("500");
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+  });
+
   // === GraphQL errors ===
   it("throws with every message when the response has an errors array", async () => {
     mockFetch({ errors: [{ message: "Error A" }, { message: "Error B" }] });
