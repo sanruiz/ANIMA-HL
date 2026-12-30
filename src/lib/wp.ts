@@ -29,6 +29,35 @@ type FetchArgs = {
   tags?: string[];
 };
 
+/**
+ * "Busy, ask again": shared hosting answers 508 when the plan runs out of PHP
+ * processes, and 503 during short overloads. Both clear in a moment.
+ */
+const BUSY_STATUSES = new Set([503, 508]);
+
+/** Pause before each retry, in ms. Two retries add 2.25 s at most. */
+const RETRY_DELAYS = [400, 1100];
+
+/**
+ * POST to WPGraphQL, retrying while the server is busy.
+ *
+ * Only safe because every query here is a read: do not send mutations through
+ * it. Other failures (network, 500, GraphQL errors) are not retried. Up to 50%
+ * is added to each pause so simultaneous requests do not all return at once.
+ */
+async function fetchWithRetry(url: string, init: RequestInit): Promise<Response> {
+  for (const delay of RETRY_DELAYS) {
+    const res = await fetch(url, init);
+    if (!BUSY_STATUSES.has(res.status)) return res;
+    // Release the connection: this body is never read.
+    await res.body?.cancel();
+    const wait = Math.round(delay * (1 + Math.random() / 2));
+    console.warn(`[wp] WPGraphQL responded ${res.status}, retrying in ${wait} ms`);
+    await new Promise((resolve) => setTimeout(resolve, wait));
+  }
+  return fetch(url, init);
+}
+
 export async function fetchGraphQL<T>({
   query,
   variables,
@@ -38,7 +67,7 @@ export async function fetchGraphQL<T>({
 }: FetchArgs): Promise<T> {
   const url = locale ? `${ENDPOINT}?lang=${encodeURIComponent(locale)}` : ENDPOINT;
 
-  const res = await fetch(url, {
+  const res = await fetchWithRetry(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query, variables }),
