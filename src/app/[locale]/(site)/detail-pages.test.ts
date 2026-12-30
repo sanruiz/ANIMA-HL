@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/wp", () => ({ fetchGraphQL: vi.fn() }));
+vi.mock("@sanruiz/mall-frontend-core/wp", () => ({ fetchGraphQL: vi.fn() }));
 vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key }));
 
-import { fetchGraphQL } from "@/lib/wp";
+import { fetchGraphQL } from "@sanruiz/mall-frontend-core/wp";
 import * as wpPage from "./(wp-pages)/[...uri]/page";
 import * as agenda from "./agenda/[slug]/page";
 import * as blog from "./blog/[slug]/page";

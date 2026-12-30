@@ -8,6 +8,7 @@ export default defineConfig({
     },
   },
   test: {
+    server: { deps: { inline: [/@sanruiz\/mall-frontend-core/] } },
     environment: "node",
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
     globals: false,
