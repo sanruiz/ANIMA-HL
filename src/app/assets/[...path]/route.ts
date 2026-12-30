@@ -46,6 +46,16 @@ function isAllowedContentType(contentType: string): boolean {
   );
 }
 
+/** Some servers have no MIME mapping for AVIF and send it as a generic binary. */
+function getContentType(assetPath: string, contentType: string): string {
+  const isGenericBinary =
+    contentType.split(";")[0].trim().toLowerCase() === "application/octet-stream";
+
+  return isGenericBinary && assetPath.toLowerCase().endsWith(".avif")
+    ? "image/avif"
+    : contentType;
+}
+
 export async function GET(request: Request, { params }: AssetRouteParams) {
   const { path } = await params;
   const assetPath = getAssetPath(path);
@@ -65,7 +75,10 @@ export async function GET(request: Request, { params }: AssetRouteParams) {
     return NextResponse.json({ error: "Asset not found" }, { status: 404 });
   }
 
-  const contentType = response.headers.get("content-type") ?? "";
+  const contentType = getContentType(
+    assetPath,
+    response.headers.get("content-type") ?? ""
+  );
 
   if (!isAllowedContentType(contentType)) {
     return NextResponse.json({ error: "Unsupported asset type" }, { status: 415 });

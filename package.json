@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@next/third-parties": "^16.2.10",
-    "@sanruiz/mall-frontend-core": "0.1.0",
+    "@sanruiz/mall-frontend-core": "0.3.0",
     "@tailwindcss/postcss": "^4.3.1",
     "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",
