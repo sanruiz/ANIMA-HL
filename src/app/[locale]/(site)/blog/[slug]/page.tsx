@@ -19,6 +19,7 @@ type BlogPostParams = {
   params: Promise<{ locale: string; slug: string }>;
 };
 
+/** `null` when it does not exist. Throws when WordPress fails, so an outage is never a 404. */
 async function getPost(locale: string, slug: string) {
   const data = await fetchGraphQL<NewsBySlugResponse>({
     query: NEWS_BY_SLUG_QUERY,
@@ -37,42 +38,29 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const t = await getTranslations("blog");
 
-  try {
-    const post = await getPost(locale, slug);
-    if (!post) return {};
+  const post = await getPost(locale, slug);
+  if (!post) return {};
 
-    const title = `${post.title ?? t("title")} | Ánima Village`;
-    const description = stripHtml(post.excerpt) || t("metaDescription");
-    const shared = mallPageMetadata(locale, `/blog/${slug}`, post.featuredImage);
+  const title = `${post.title ?? t("title")} | Ánima Village`;
+  const description = stripHtml(post.excerpt) || t("metaDescription");
+  const shared = mallPageMetadata(locale, `/blog/${slug}`, post.featuredImage);
 
-    return {
-      title,
-      description,
-      ...shared,
-      openGraph: {
-        ...shared.openGraph,
-        type: "article",
-        publishedTime: post.date ?? undefined,
-        modifiedTime: post.modified ?? undefined,
-      },
-    };
-  } catch {
-    return {
-      title: `${t("title")} | Ánima Village`,
-      description: t("metaDescription"),
-    };
-  }
+  return {
+    title,
+    description,
+    ...shared,
+    openGraph: {
+      ...shared.openGraph,
+      type: "article",
+      publishedTime: post.date ?? undefined,
+      modifiedTime: post.modified ?? undefined,
+    },
+  };
 }
 
 export default async function BlogPostPage({ params }: BlogPostParams) {
   const { locale, slug } = await params;
-  let post: NewsBySlugResponse["post"] = null;
-  try {
-    post = await getPost(locale, slug);
-  } catch (err) {
-    console.error("[blog] error:", err);
-  }
-
+  const post = await getPost(locale, slug);
   if (!post) notFound();
 
   const t = await getTranslations("blog");

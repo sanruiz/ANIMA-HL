@@ -17,6 +17,7 @@ type BrandDetailParams = {
   params: Promise<{ locale: string; slug: string }>;
 };
 
+/** `null` when it does not exist. Throws when WordPress fails, so an outage is never a 404. */
 async function getBrand(locale: string, slug: string) {
   const data = await fetchGraphQL<BrandBySlugResponse>({
     query: BRAND_BY_SLUG_QUERY,
@@ -35,35 +36,22 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const t = await getTranslations("brands");
 
-  try {
-    const brand = await getBrand(locale, slug);
-    if (!brand) return {};
+  const brand = await getBrand(locale, slug);
+  if (!brand) return {};
 
-    const title = `${brand.title ?? t("title")} | Ánima Village`;
-    const description = stripHtml(brand.content) || t("metaDescription");
+  const title = `${brand.title ?? t("title")} | Ánima Village`;
+  const description = stripHtml(brand.content) || t("metaDescription");
 
-    return {
-      title,
-      description,
-      ...mallPageMetadata(locale, `/brands/${slug}`, brand.featuredImage),
-    };
-  } catch {
-    return {
-      title: `${t("title")} | Ánima Village`,
-      description: t("metaDescription"),
-    };
-  }
+  return {
+    title,
+    description,
+    ...mallPageMetadata(locale, `/brands/${slug}`, brand.featuredImage),
+  };
 }
 
 export default async function BrandDetailPage({ params }: BrandDetailParams) {
   const { locale, slug } = await params;
-  let brand: BrandBySlugResponse["brand"] = null;
-  try {
-    brand = await getBrand(locale, slug);
-  } catch (err) {
-    console.error("[brands] error cargando marca:", err);
-  }
-
+  const brand = await getBrand(locale, slug);
   if (!brand) notFound();
 
   const t = await getTranslations("brands");

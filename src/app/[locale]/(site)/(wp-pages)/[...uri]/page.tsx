@@ -21,6 +21,7 @@ type WordPressPageParams = {
   params: Promise<{ locale: string; uri: string[] }>;
 };
 
+/** `null` when it does not exist. Throws when WordPress fails, so an outage is never a 404. */
 async function getPage(locale: string, uriPath: string) {
   const data = await fetchGraphQL<PageByUriResponse>({
     query: PAGE_BY_URI_QUERY,
@@ -58,26 +59,18 @@ export async function generateMetadata({
 
   if (!uriPath) return {};
 
-  try {
-    const page = await getPage(locale, uriPath);
-    if (!page) return {};
+  const page = await getPage(locale, uriPath);
+  if (!page) return {};
 
-    const title = `${decodeHtmlEntities(page.title) || t("defaultTitle")} | Ánima Village`;
-    const description = getPageDescription(page.content, t("defaultDescription"));
+  const title = `${decodeHtmlEntities(page.title) || t("defaultTitle")} | Ánima Village`;
+  const description = getPageDescription(page.content, t("defaultDescription"));
 
-    return {
-      title,
-      description,
-      robots: getRobotsMetadata(),
-      ...mallPageMetadata(locale, uriPath, page.featuredImage),
-    };
-  } catch {
-    return {
-      title: `${t("defaultTitle")} | Ánima Village`,
-      description: t("defaultDescription"),
-      robots: getRobotsMetadata(),
-    };
-  }
+  return {
+    title,
+    description,
+    robots: getRobotsMetadata(),
+    ...mallPageMetadata(locale, uriPath, page.featuredImage),
+  };
 }
 
 export default async function WordPressPage({ params }: WordPressPageParams) {
@@ -86,14 +79,7 @@ export default async function WordPressPage({ params }: WordPressPageParams) {
 
   if (!uriPath) notFound();
 
-  let page: PageByUriResponse["page"] = null;
-
-  try {
-    page = await getPage(locale, uriPath);
-  } catch (err) {
-    console.error("[wp-pages] error cargando página:", err);
-  }
-
+  const page = await getPage(locale, uriPath);
   if (!page) notFound();
 
   const title = decodeHtmlEntities(page.title) || "Ánima Village";
