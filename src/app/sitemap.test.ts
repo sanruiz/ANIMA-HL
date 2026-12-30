@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/wp", () => ({ fetchGraphQL: vi.fn() }));
+vi.mock("@sanruiz/mall-frontend-core/wp", () => ({ fetchGraphQL: vi.fn() }));
 
-import { fetchGraphQL } from "@/lib/wp";
+import { fetchGraphQL } from "@sanruiz/mall-frontend-core/wp";
 import { routing } from "@/i18n/routing";
 import { getLocalizedUrl } from "@/lib/seo";
 import sitemap from "./sitemap";
