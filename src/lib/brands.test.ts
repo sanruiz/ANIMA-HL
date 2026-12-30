@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { BrandNode, BrandsResponse } from "@/lib/types";
 
 const fetchGraphQL = vi.fn();
-vi.mock("@/lib/wp", () => ({ fetchGraphQL: (...args: unknown[]) => fetchGraphQL(...args) }));
+vi.mock("@sanruiz/mall-frontend-core/wp", () => ({ fetchGraphQL: (...args: unknown[]) => fetchGraphQL(...args) }));
 
 const { getAllBrands } = await import("@/lib/brands");
 

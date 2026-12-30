@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fetchGraphQL } from "@/lib/wp";
+import { fetchGraphQL } from "@sanruiz/mall-frontend-core/wp";
 
 // ENDPOINT is evaluated when the module loads, so the statically imported
 // module uses the code's default value.
@@ -128,7 +128,7 @@ describe("fetchGraphQL()", () => {
     try {
       mockFetch({ data: { ok: true } });
 
-      const { fetchGraphQL: fetchWithEnv } = await import("@/lib/wp");
+      const { fetchGraphQL: fetchWithEnv } = await import("@sanruiz/mall-frontend-core/wp");
       const result = await fetchWithEnv<{ ok: boolean }>({
         query: "query { ok }",
         locale: "es",

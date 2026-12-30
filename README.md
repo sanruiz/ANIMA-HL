@@ -105,7 +105,16 @@ Dos cosas que ANIMA tiene **por delante** del starter y deberían subir: el
 campo `CONSENT` en `lib/newsletter/doppler.ts` y los `components/ui/*`, que son
 una generación de shadcn más nueva.
 
-### Hacia `@sanruiz/mall-frontend-core`
+### El paquete `@sanruiz/mall-frontend-core`
+
+Los archivos de `lib/` que solo reexportan (`export * from
+"@sanruiz/mall-frontend-core/…"`) ya vienen del paquete. No se editan aquí: se
+corrige el starter, se publica una versión y se sube en `package.json`. Los
+demás archivos del core siguen siendo copias.
+
+Las pruebas que simulan el cliente de WordPress deben simular
+`@sanruiz/mall-frontend-core/wp`, no `@/lib/wp`: los módulos del paquete usan su
+propia copia y la simulación no los alcanzaría.
 
 El destino es separar ANIMA, Antara y el core en tres repos, y publicar el
 core como paquete npm para que una corrección se replique sola. Medido sobre
