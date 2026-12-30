@@ -194,6 +194,13 @@
     "status": "Page Not Found",
     "hint": "Revisa la URL o regresa a una ruta principal del sitio."
   },
+  "siteError": {
+    "eyebrow": "Error temporal",
+    "heading": "Hagamos una breve pausa.",
+    "lead": "No pudimos cargar esta página en este momento. Inténtalo de nuevo en unos segundos.",
+    "retry": "Intentar de nuevo",
+    "home": "Volver al inicio"
+  },
   "footer": {
     "newsletterTitle": "Sé parte de nuestra comunidad",
     "newsletterLead": "Regístrate para recibir acceso anticipado a eventos, noticias y oportunidades.",

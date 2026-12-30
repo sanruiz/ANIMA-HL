@@ -30,6 +30,7 @@ function getEventDescription(event: EventSingle, fallback: string): string {
   return stripHtml(event.excerpt) || stripHtml(event.content) || fallback;
 }
 
+/** `null` when it does not exist. Throws when WordPress fails, so an outage is never a 404. */
 async function getEvent(locale: string, slug: string) {
   const data = await fetchGraphQL<EventBySlugResponse>({
     query: EVENT_BY_SLUG_QUERY,
@@ -48,35 +49,22 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const t = await getTranslations("agenda");
 
-  try {
-    const event = await getEvent(locale, slug);
-    if (!event) return {};
+  const event = await getEvent(locale, slug);
+  if (!event) return {};
 
-    const title = `${event.title ?? t("title")} | Ánima Village`;
-    const description = getEventDescription(event, t("metaDescription"));
+  const title = `${event.title ?? t("title")} | Ánima Village`;
+  const description = getEventDescription(event, t("metaDescription"));
 
-    return {
-      title,
-      description,
-      ...mallPageMetadata(locale, `/agenda/${slug}`, event.featuredImage),
-    };
-  } catch {
-    return {
-      title: `${t("title")} | Ánima Village`,
-      description: t("metaDescription"),
-    };
-  }
+  return {
+    title,
+    description,
+    ...mallPageMetadata(locale, `/agenda/${slug}`, event.featuredImage),
+  };
 }
 
 export default async function EventDetailPage({ params }: EventDetailParams) {
   const { locale, slug } = await params;
-  let event: EventBySlugResponse["event"] = null;
-  try {
-    event = await getEvent(locale, slug);
-  } catch (err) {
-    console.error("[agenda] error cargando evento:", err);
-  }
-
+  const event = await getEvent(locale, slug);
   if (!event) notFound();
 
   const t = await getTranslations("agenda");
