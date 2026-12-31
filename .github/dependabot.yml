@@ -1,0 +1,15 @@
+# Opens a PR when a new core version is released. Nothing merges on its own.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    # Changes enter through dev. GitHub reads this file from main only.
+    target-branch: dev
+    schedule:
+      interval: daily
+    # Only the core package; other dependencies are bumped by hand.
+    allow:
+      - dependency-name: "@sanruiz/mall-frontend-core"
+    # The package is ours: skip Dependabot's default 3-day wait.
+    cooldown:
+      default-days: 0
