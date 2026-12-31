@@ -109,8 +109,9 @@ una generación de shadcn más nueva.
 
 Los archivos de `lib/` que solo reexportan (`export * from
 "@sanruiz/mall-frontend-core/…"`) ya vienen del paquete. No se editan aquí: se
-corrige el starter, se publica una versión y se sube en `package.json`. Los
-demás archivos del core siguen siendo copias.
+corrige el starter, se publica una versión y Dependabot abre el PR a `dev` que
+la sube (`.github/dependabot.yml`). Los demás archivos del core siguen siendo
+copias.
 
 Las pruebas que simulan el cliente de WordPress deben simular
 `@sanruiz/mall-frontend-core/wp`, no `@/lib/wp`: los módulos del paquete usan su
